@@ -1,0 +1,42 @@
+# docker-compose.yml for Streamlit RAG System
+
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - '6333:6333'
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - rag_network
+    restart: unless-stopped
+    
+  streamlit_app:
+    build: .
+    ports:
+      - '8501:8501'
+    volumes:
+      - ./data:/app/data:ro  # Read-only data mount
+      - ./qdrant_data:/app/qdrant_data
+    depends_on:
+      - qdrant
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+    networks:
+      - rag_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  qdrant_data:
+
+networks:
+  rag_network:
+    driver: bridge

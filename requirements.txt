@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+pandas
+langchain
+openai
+qdrant-client
+langchain-community
+langchain-openai
+tiktoken
+langchain-qdrant
+pyarrow
+implicit
+scipy
+streamlit
+jupyterlab
+python-dotenv
+requests
